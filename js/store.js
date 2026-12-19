@@ -59,3 +59,5 @@ const shrinkPhoto = (file, max = 900) => new Promise((ok, no) => {
   im.onerror = () => { URL.revokeObjectURL(u); no(new Error('bad image')); };
   im.src = u;
 });
+/* The logo: arch emblem, shop name, and a small second line between two fine rules */
+const logoHTML = name => { const w = name.split(' '); return `<svg class="mark" aria-hidden="true"><use href="#logo"/></svg><span class="word"><b>${esc(w[0])}</b><i>${esc(w.slice(1).join(' '))}</i></span>`; };

@@ -17,9 +17,9 @@ const NAV = () => [
 /* ---------- frame ---------- */
 function frame(section) {
   document.documentElement.lang = lang;
-  const n = Store.cart().reduce((a, i) => a + i.qty, 0), nm = P(CONFIG.name).split(' ');
-  const logo = `${nm[0]} <span>${nm.slice(1).join(' ')}</span>`;
-  $('#top').innerHTML = `<div class="wrap bar"><a class="logo" href="#/">${logo}</a>
+  const n = Store.cart().reduce((a, i) => a + i.qty, 0);
+  const logo = logoHTML(P(CONFIG.name));
+  $('#top').innerHTML = `<div class="wrap bar"><a class="logo" href="#/" aria-label="${P(CONFIG.name)}">${logo}</a>
     <nav class="nav" aria-label="${L('Main', 'ప్రధాన')}">${NAV().map(([k, , t]) => `<a href="#/${k}" class="${section === k ? 'on' : ''}">${t}</a>`).join('')}</nav>
     <button class="lang" data-act="lang" lang="${lang === 'te' ? 'en' : 'te'}">${lang === 'te' ? 'English' : 'తెలుగు'}</button>
     <a class="ib" href="#/search" aria-label="${L('Search', 'వెతకండి')}">${icon('magnifying-glass')}</a>
