@@ -134,3 +134,10 @@ const SEED_REVIEWS = [
   { id:'R5', name:'Swapna', place:['Hyderabad','హైదరాబాద్'], stars:5, product:'B403', ok:true, text:['I showed a photo of the back neck I wanted and they stitched exactly that.','నాకు కావాల్సిన బ్యాక్ నెక్ ఫోటో చూపించాను, అచ్చం అలాగే కుట్టారు.'] },
   { id:'R6', name:'Rajeshwari', place:['Khammam','ఖమ్మం'], stars:4, product:'S601', ok:true, text:['Nice print and light to carry. Good for travel and small functions.','ప్రింట్ బాగుంది, తేలికగా ఉంది. ప్రయాణాలకు, చిన్న ఫంక్షన్లకు బాగుంటుంది.'] }
 ];
+
+/* Sample courses. The shop owner changes these in the admin page. */
+const SEED_COURSES = [
+  { id: 'K1', name: 'Basic stitching', te: 'బేసిక్ కుట్టు', weeks: 3, fee: 2500, seats: 8, note: 'Using the machine, taking measurements, straight seams, hooks and a simple blouse.', noteTe: 'మిషన్ వాడటం, కొలతలు తీసుకోవడం, నేరు కుట్లు, హుక్స్, సాధారణ బ్లౌజ్.' },
+  { id: 'K2', name: 'Blouse and dress cutting', te: 'బ్లౌజ్, డ్రెస్ కటింగ్', weeks: 5, fee: 4500, seats: 6, note: 'Neck and sleeve designs, lining, piping, half sarees and kurtas.', noteTe: 'నెక్, స్లీవ్ డిజైన్లు, లైనింగ్, పైపింగ్, లంగా ఓణీలు, కుర్తాలు.' },
+  { id: 'K3', name: 'Maggam and bridal work', te: 'మగ్గం, పెళ్లి వర్క్', weeks: 4, fee: 5500, seats: 2, note: 'Hand embroidery, bridal blouses, and how to price your work and take orders.', noteTe: 'చేతి ఎంబ్రాయిడరీ, పెళ్లి బ్లౌజులు, ధర నిర్ణయించడం, ఆర్డర్లు తీసుకోవడం.' }
+];

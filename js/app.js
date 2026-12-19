@@ -12,7 +12,7 @@ const inPrice = (p, i) => p.price >= PRICE[i][0] && (p.price < PRICE[i][1]);
 const waLink = text => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 const NAV = () => [
   ['sarees', 'flower-lotus', L('Sarees', 'చీరలు')], ['blouses', 't-shirt', L('Blouses', 'బ్లౌజులు')], ['dresses', 'dress', L('Dresses', 'డ్రెస్సులు')],
-  ['custom', 'scissors', L('Custom Designing', 'కస్టమ్ డిజైనింగ్'), L('Custom', 'కస్టమ్')], ['reviews', 'star', L('Customer Reviews', 'కస్టమర్ రివ్యూలు'), L('Reviews', 'రివ్యూలు')]];
+  ['custom', 'scissors', L('Custom Designing', 'కస్టమ్ డిజైనింగ్'), L('Custom', 'కస్టమ్')], ['classes', 'graduation-cap', L('Classes', 'క్లాసులు')], ['reviews', 'star', L('Customer Reviews', 'కస్టమర్ రివ్యూలు'), L('Reviews', 'రివ్యూలు')]];
 
 /* ---------- frame ---------- */
 function frame(section) {
@@ -20,17 +20,17 @@ function frame(section) {
   const n = Store.cart().reduce((a, i) => a + i.qty, 0);
   const logo = logoHTML(P(CONFIG.name));
   $('#top').innerHTML = `<div class="wrap bar"><a class="logo" href="#/" aria-label="${P(CONFIG.name)}">${logo}</a>
-    <nav class="nav" aria-label="${L('Main', 'ప్రధాన')}">${NAV().map(([k, , t]) => `<a href="#/${k}" class="${section === k ? 'on' : ''}">${t}</a>`).join('')}</nav>
+    <nav class="nav" aria-label="${L('Main', 'ప్రధాన')}">${NAV().map(([k, , t, s]) => `<a href="#/${k}" class="${section === k ? 'on' : ''}">${s ? `<span class="wide">${t}</span><span class="slim">${s}</span>` : t}</a>`).join('')}</nav>
     <button class="lang" data-act="lang" lang="${lang === 'te' ? 'en' : 'te'}">${lang === 'te' ? 'English' : 'తెలుగు'}</button>
     <a class="ib" href="#/search" aria-label="${L('Search', 'వెతకండి')}">${icon('magnifying-glass')}</a>
     <a class="ib" href="#/cart" aria-label="${L('Cart', 'కార్ట్')}, ${n}">${icon('bag')}${n ? `<span class="count">${n}</span>` : ''}</a></div>`;
-  $('#tabs').innerHTML = [['', 'house', L('Home', 'హోమ్')], ...NAV()].map(([k, i, t, s]) => `<a href="#/${k}" class="${section === k ? 'on' : ''}">${icon(i)}${s || t}</a>`).join('');
+  $('#tabs').innerHTML = [['', 'house', L('Home', 'హోమ్')], ...NAV().filter(n => n[0] !== 'reviews')].map(([k, i, t, s]) => `<a href="#/${k}" class="${section === k ? 'on' : ''}">${icon(i)}${s || t}</a>`).join('');
   $('#wa').href = waLink(L('Hello Shravanti Designers, I want to ask about sarees and blouses.', 'నమస్తే శ్రావంతి డిజైనర్స్, చీరలు, బ్లౌజుల గురించి అడగాలి.'));
   $('#wa').setAttribute('aria-label', L('Chat on WhatsApp', 'వాట్సాప్‌లో మాట్లాడండి')); $('#wa').innerHTML = icon('whatsapp-logo');
   $('#foot').innerHTML = `<div class="wrap"><div class="cols"><div><div class="logo">${logo}</div>
       <p>${icon('map-pin')}${esc(P(CONFIG.address))}</p><p>${icon('storefront')}${esc(P(CONFIG.hours))}</p>${CONFIG.phone ? `<p>${icon('phone')}<a href="tel:${esc(CONFIG.phone)}">${esc(CONFIG.phone)}</a></p>` : ''}</div>
       <div>${NAV().map(([k, , t]) => `<a class="l" href="#/${k}">${t}</a>`).join('')}</div>
-      <div><a class="l" href="#/orders">${L('My orders', 'నా ఆర్డర్లు')}</a><a class="l" href="admin.html">${L('Shop owner login', 'షాపు యజమాని లాగిన్')}</a></div></div>
+      <div><a class="l" target="_blank" rel="noopener" href="${esc($('#wa').href)}">${L('Chat on WhatsApp', 'వాట్సాప్‌లో మాట్లాడండి')}</a><a class="l" href="#/orders">${L('My orders', 'నా ఆర్డర్లు')}</a><a class="l" href="admin.html">${L('Shop owner login', 'షాపు యజమాని లాగిన్')}</a></div></div>
       <p class="demo">${L('This is a demo website. Products, prices and reviews are samples, and no real orders are taken.', 'ఇది డెమో వెబ్‌సైట్. వస్తువులు, ధరలు, రివ్యూలు నమూనా మాత్రమే. నిజమైన ఆర్డర్లు తీసుకోబడవు.')}</p></div>`;
 }
 let toastT;
@@ -41,13 +41,6 @@ const stock = p => p.stock <= 0 ? `<span class="st no">${L('Sold out', 'అయ�
 const price = p => `<div class="price">${rupee(p.price)}${p.mrp > p.price ? `<s>${rupee(p.mrp)}</s><em>${Math.round((1 - p.price / p.mrp) * 100)}% ${L('off', 'తగ్గింపు')}</em>` : ''}</div>`;
 const card = p => `<article class="card ${p.stock <= 0 ? 'out' : ''}"><a href="#/product/${esc(p.id)}"><div class="im"><img src="${imgSrc(p.imgs[0], 1)}" alt="${esc(pname(p))}" loading="lazy" width="480" height="640"></div><h3>${esc(pname(p))}</h3></a><div class="buy"><div class="pr">${price(p)}${stock(p)}</div>
   ${p.stock <= 0 ? `<a class="btn ghost" href="#/product/${esc(p.id)}">${icon('caret-right')}<span>${L('See details', 'వివరాలు')}</span></a>` : p.kind !== 'saree' ? `<a class="btn ghost" href="#/product/${esc(p.id)}">${icon('bag')}<span>${L('Choose size', 'సైజు ఎంచుకోండి')}</span></a>` : `<button class="btn" data-act="add" data-id="${esc(p.id)}">${icon('bag')}<span>${L('Add to cart', 'కార్ట్‌లో వేయండి')}</span></button>`}</div></article>`;
-/* Phone-only banners. Each: link, photo, background colour taken from the photo, dark text?, title, line */
-const banners = () => [
-  ['sarees', 'hero', '#EA93B0', 1, L('Sarees for every happy day', 'ప్రతి శుభదినానికి ఒక చీర'), L('From ₹899', '₹899 నుండి')],
-  ['sarees/kanchi', 'kanchi-purple', '#BF8446', 1, L('Kanchi Pattu for weddings', 'పెళ్లిళ్లకు కంచి పట్టు'), L('Pure silk, gold zari', 'ప్యూర్ సిల్క్, బంగారు జరీ')],
-  ['dresses', 'leh-orange', '#4A403D', 0, L('Lehengas and half sarees', 'లెహంగాలు, లంగా ఓణీలు'), L('From ₹3,200', '₹3,200 నుండి')],
-  ['custom', 'embroidery', '#5C0D18', 0, L('Your design, your size', 'మీ డిజైన్, మీ కొలత'), L('Stitching from ₹650', 'కుట్టు ₹650 నుండి')]
-].map(([h, m, c, dark, t, s]) => `<a class="ban ${dark ? 'dk' : ''}" href="#/${h}" style="--c:${c}"><span><b>${t}</b><small>${s}</small></span><img src="${imgSrc(m, 1)}" alt=""></a>`).join('');
 const arch = (t, kind) => `<a class="arch" href="#/${KINDS[kind].url}/${t.id}"><div class="im"><img src="${imgSrc(t.img, 1)}" alt="" loading="lazy"></div><b>${P(t.name)}</b><small>${P(t.note)}</small></a>`;
 const stars = n => `<div class="stars" role="img" aria-label="${n} / 5">${[1, 2, 3, 4, 5].map(i => icon('star-fill', i > n ? 'off' : '')).join('')}</div>`;
 const rev = r => { const p = Store.product(r.product); return `<article class="rev">${stars(r.stars)}<p>${esc(Array.isArray(r.text) ? P(r.text) : r.text)}</p><div class="who">${p ? `<a href="#/product/${esc(p.id)}"><img src="${imgSrc(p.imgs[0], 1)}" alt="${esc(pname(p))}" loading="lazy"></a>` : ''}<div><b>${esc(r.name)}</b><small>${esc(Array.isArray(r.place) ? P(r.place) : r.place)}</small></div></div></article>`; };
@@ -61,18 +54,51 @@ const field = (id, label, attr = '', val = '') => `<div class="f"><label for="${
 
 const INSIDE = { halfsaree: ['Langa, blouse and voni', 'లంగా, బ్లౌజ్, ఓణీ'], lehenga: ['Skirt, blouse and dupatta', 'లెహంగా, బ్లౌజ్, దుపట్టా'], pajama: ['Kurta and pajama', 'కుర్తా, పైజామా'], anarkali: ['Dress, bottom and dupatta', 'డ్రెస్, బాటమ్, దుపట్టా'] };
 
+/* ---------- home and class pieces ---------- */
+const courses = () => Store.courses().filter(c => !c.hidden);
+const cname = c => lang === 'te' && c.te ? c.te : c.name, cnote = c => lang === 'te' && c.noteTe ? c.noteTe : c.note;
+const weeks = c => L(`${c.weeks} ${c.weeks == 1 ? 'week' : 'weeks'}`, `${c.weeks} వారాలు`);
+const sampleCourse = () => L('Sample courses. The real names, fees and timings will come from the shop.', 'నమూనా కోర్సులు. అసలు పేర్లు, ఫీజులు, సమయాలు షాపు ఇస్తుంది.');
+const lesson = (html, cls) => { const al = cls === 'playb' ? ` aria-label="${L('Play the free lesson', 'ఉచిత పాఠం చూడండి')}"` : ''; return CONFIG.lessonVideo ? `<a class="${cls}" target="_blank" rel="noopener" href="${esc(CONFIG.lessonVideo)}"${al}>${html}</a>` : `<button type="button" class="${cls}" data-act="lesson"${al}>${html}</button>`; };
+/* One full-screen outfit. The next one slides up over it as you scroll. */
+const slide = p => `<article class="one"><a class="im" href="#/product/${esc(p.id)}" tabindex="-1" aria-hidden="true"><img src="${imgSrc(p.imgs[0])}" alt="" loading="lazy"></a><form class="tx" data-form="add" data-id="${esc(p.id)}" novalidate><h2><a href="#/product/${esc(p.id)}">${esc(pname(p))}</a></h2>${lang === 'en' && p.te ? `<p class="te" lang="te">${esc(p.te)}</p>` : ''}${price(p)}
+  ${p.kind === 'saree' ? `<p class="d">${L('Blouse piece included', 'బ్లౌజ్ పీస్ ఉంది')}</p>` : `<div class="sz" role="radiogroup" aria-label="${L('Size', 'సైజు')}">${(p.kind === 'dress' ? ['S', 'M', 'L', 'XL', 'XXL'] : [32, 34, 36, 38, 40]).map(z => `<label><input type="radio" name="opt" value="${z}"><span>${z}</span></label>`).join('')}</div><span class="sizeErr" role="alert"></span>`}
+  <div class="go"><button class="btn">${L('Add to cart', 'కార్ట్‌లో వేయండి')}</button><a class="btn o" target="_blank" rel="noopener" href="${esc(waLink(L(`Hello, I like this: ${p.name} (${p.id}), ${rupee(p.price)}. Is it available?`, `నమస్తే, నాకు ఇది నచ్చింది: ${pname(p)} (${p.id}), ${rupee(p.price)}. ఉందా?`)))}">${L('Ask on WhatsApp', 'వాట్సాప్‌లో అడగండి')}</a></div></form></article>`;
+const NECK = { 'Round': 'C205 168 315 168 320 62', 'Square': 'L208 146 L312 146 L320 62', 'V neck': 'L260 176 L320 62', 'Boat neck': 'C215 92 305 92 320 62' };
+const cutPath = n => `M200 62 ${NECK[n]} L388 88 L470 176 L412 222 L384 190 C376 250 382 300 388 356 L132 356 C138 300 144 250 136 190 L108 222 L50 176 L132 88 Z`;
+
 /* ---------- pages ---------- */
 const pages = {
   home() {
-    const ps = live();
-    return `<div class="mtop"><a class="sbar" href="#/search">${icon('magnifying-glass')}${L('Search sarees, kurtas, colours', 'చీర, కుర్తా, రంగు వెతకండి')}</a><div class="bans">${banners()}</div></div><section class="hero"><div class="ph"><img src="assets/img/hero.webp" alt="${L('Woman in a red silk saree with a silver border', 'వెండి అంచు ఎరుపు పట్టు చీరలో మహిళ')}" fetchpriority="high" loading="lazy"></div><div class="tx"><h1>${L('Sarees for every happy day', 'ప్రతి శుభదినానికి ఒక చీర')}</h1><p>${L('Sarees, half sarees, lehengas and kurtas, with blouses stitched to your size.', 'చీరలు, లంగా ఓణీలు, లెహంగాలు, కుర్తాలు. మీ కొలతకు కుట్టిన బ్లౌజులు.')}</p><div class="cta"><a class="btn" href="#/sarees">${L('See sarees', 'చీరలు చూడండి')}</a></div></div></section>
-    <section class="wrap sec dsec"><div class="doors">${[['sarees', 'silk-magenta', L('Sarees', 'చీరలు'), L('From ₹899', '₹899 నుండి')], ['blouses', 'bl-violet', L('Blouses', 'బ్లౌజులు'), L('Ready designs', 'రెడీ డిజైన్లు')], ['dresses', 'half-navy', L('Dresses', 'డ్రెస్సులు'), L('Half sarees, lehengas, kurtas', 'లంగా ఓణీ, లెహంగా, కుర్తా')], ['custom', 'embroidery', L('Custom Designing', 'కస్టమ్ డిజైనింగ్'), L('Made for you', 'మీ కోసం కుడతాం')], ['reviews', 'banarasi-peach', L('Customer Reviews', 'కస్టమర్ రివ్యూలు'), L('What women say', 'మహిళల మాటల్లో')]].map(d => `<a class="door" href="#/${d[0]}"><div class="im"><img src="${imgSrc(d[1])}" alt="" style="object-position:50% 18%"></div><b>${d[2]} ${icon('caret-right')}</b><small>${d[3]}</small></a>`).join('')}</div></section>
-    <section class="wrap"><h2>${L('Choose your saree type', 'మీ చీర రకం ఎంచుకోండి')}</h2><div class="arches">${TYPES.saree.map(t => arch(t, 'saree')).join('')}</div></section>
-    <section class="wrap sec" style="padding-bottom:0"><h2>${L('Traditional dresses', 'సంప్రదాయ డ్రెస్సులు')}</h2><div class="arches five">${TYPES.dress.map(t => arch(t, 'dress')).join('')}</div></section>
-    <section class="wrap sec"><h2>${L('New in the shop', 'కొత్తగా వచ్చినవి')}</h2><div class="grid">${mixNew(ps).map(card).join('')}</div></section>
-    <section class="wrap"><h2>${L('Shop by your budget', 'మీ బడ్జెట్‌లో చూడండి')}</h2><div class="ptiles">${['print-rose', 'silk-rose', 'jam-blue-2', 'zari'].map((m, i) => `<a class="ptile" href="#/sarees/all?price=${i}"><img src="${imgSrc(m, 1)}" alt="" loading="lazy"><b>${priceName(i)}</b></a>`).join('')}</div></section>
-    <section class="sec csec"><div class="band"><div class="wrap sec split"><img src="assets/img/tailor.webp" alt="${L('Tailor stitching red fabric on a sewing machine', 'కుట్టు మిషన్‌పై ఎర్ర బట్ట కుడుతున్న టైలర్')}" loading="lazy"><div><h2>${L('Tell us the design, we will stitch it', 'డిజైన్ చెప్పండి, మేము కుడతాం')}</h2><ul class="how"><li>${icon('camera')}${L('Send a photo or pick a neck design', 'ఫోటో పంపండి లేదా నెక్ డిజైన్ ఎంచుకోండి')}</li><li>${icon('ruler')}${L('We call you and take measurements', 'మేము ఫోన్ చేసి కొలతలు తీసుకుంటాం')}</li><li>${icon('package')}${L('Collect it at the shop or get it at home', 'షాపులో తీసుకోండి లేదా ఇంటికి పంపుతాం')}</li></ul><a class="btn" href="#/custom">${L('Start my design', 'నా డిజైన్ మొదలుపెట్టు')}</a></div></div></div></section>
-    <section class="wrap" style="padding-bottom:56px"><h2>${L('Our customers say', 'మా కస్టమర్ల మాట')}</h2><div class="rail">${okReviews().slice(0, 6).map(rev).join('')}</div>${sampleNote()}</section>`;
+    const ps = live(), from = (kind, type) => { const x = ps.filter(p => p.kind === kind && (!type || p.type === type)).map(p => p.price); return x.length ? L(`From ${rupee(Math.min(...x))}`, `${rupee(Math.min(...x))} నుండి`) : ''; };
+    const roll = [['saree', 'kanchi', 'kanchi-cream'], ['saree', 'banarasi', 'banarasi-sea'], ['dress', 'halfsaree', 'half-navy'], ['saree', 'uppada', 'jam-sunset'], ['dress', 'lehenga', 'leh-orange'], ['blouse', '', 'bl-violet'], ['dress', 'kurta', 'kur-wine'], ['saree', 'cotton', 'cotton-mustard'], ['dress', 'anarkali', 'ana-blue']];
+    // Products added in the admin come first, then the chosen favourites, then anything new
+    const pick = [...new Map([...ps.filter(p => p.added && p.isNew).sort((a, b) => b.added - a.added).slice(0, 2), ...['S404', 'D103', 'D205'].map(id => ps.find(p => p.id === id)), ...mixNew(ps)].filter(p => p && p.stock > 0).map(p => [p.id, p])).values()].slice(0, 3);
+    const rack = mixNew(ps.filter(p => !pick.includes(p) && p.imgs[0] !== 'kanchi-purple')).slice(0, 6), cs = courses();
+    return `<a class="sbar" href="#/search">${icon('magnifying-glass')}${L('Search sarees, kurtas, colours', 'చీర, కుర్తా, రంగు వెతకండి')}</a>
+    <section class="open"><div><h1>${L('Wear it, or learn to make it.', 'కట్టుకోండి, లేదా కుట్టడం నేర్చుకోండి.')}</h1><p>${L('Sarees and dresses from our shop. Tailoring classes from the same hands.', 'మా షాపు చీరలు, డ్రెస్సులు. అవే చేతుల నుండి కుట్టు క్లాసులు.')}</p><div class="go"><a class="btn" href="#/sarees">${L('See the sarees', 'చీరలు చూడండి')}</a><a class="btn ghost" href="#/classes">${L('Join a class', 'క్లాసులో చేరండి')}</a></div></div>
+      <div class="gates"><a class="gate" href="#/sarees"><div class="im"><img src="${imgSrc('kanchi-purple')}" alt="${L('Woman in a purple pattu saree', 'ఊదా పట్టు చీరలో మహిళ')}" fetchpriority="high"></div><b>${L('The shop', 'షాపు')}</b></a><a class="gate" href="#/classes"><div class="im"><img src="${imgSrc('tailor')}" alt="${L('Woman stitching red cloth at a sewing machine', 'కుట్టు మిషన్‌పై ఎర్ర బట్ట కుడుతున్న మహిళ')}"></div><b>${L('The class', 'క్లాసు')}</b></a></div></section>
+    <section class="cloth"><div class="chd"><h2>${L('Pull the saree to see more', 'మరిన్ని చూడటానికి చీరను లాగండి')}</h2><div class="arr"><button class="ib" data-act="roll" data-d="-1" aria-label="${L('Go back', 'వెనక్కి')}">${icon('caret-left')}</button><button class="ib" data-act="roll" data-d="1" aria-label="${L('See more', 'మరిన్ని')}">${icon('caret-right')}</button></div></div><div class="zari"></div>
+      <div class="roll" tabindex="0" role="group" aria-label="${L('Types', 'రకాలు')}">${roll.map(([k, t, m]) => `<a href="#/${KINDS[k].url}${t ? '/' + t : ''}"><img src="${imgSrc(m, 1)}" srcset="${imgSrc(m, 1)} 480w, ${imgSrc(m)} 1000w" sizes="(max-width:699px) 224px, 34vw" alt="" loading="lazy"><span>${t ? P(TYPES[k].find(x => x.id === t).name) : P(KINDS[k].many)}<small>${from(k, t)}</small></span></a>`).join('')}</div><div class="zari"></div></section>
+    <section class="stack" aria-label="${L('New in the shop', 'కొత్తగా వచ్చినవి')}">${pick.map(slide).join('')}</section>
+    ${rack.length ? `<section class="rack"><h2>${L('On the rack today', 'ఈరోజు షాపులో')}</h2><div class="hang">${rack.map(p => `<a href="#/product/${esc(p.id)}"><div class="im"><img src="${imgSrc(p.imgs[0], 1)}" alt="" loading="lazy"></div><b>${esc(pname(p))}</b><span>${rupee(p.price)}</span></a>`).join('')}</div></section>` : ''}
+    <section class="stack"><article class="one"><div class="im"><img src="${imgSrc('tailor')}" alt="" loading="lazy">${lesson(`<span class="play">${icon('play')}</span>`, 'playb')}</div><div class="tx"><h2>${L('Free lesson: measure for a blouse', 'ఉచిత పాఠం: బ్లౌజ్ కొలతలు')}</h2><p class="d">${L('Watch one short lesson. If you like it, join the full class.', 'ఒక చిన్న పాఠం చూడండి. నచ్చితే పూర్తి క్లాసులో చేరండి.')}</p><div class="go">${lesson(L('Watch the lesson', 'పాఠం చూడండి'), 'btn')}</div>${CONFIG.lessonVideo ? '' : `<p class="smp">${L('Sample. The video will be recorded at the shop.', 'నమూనా. వీడియో షాపులో తీస్తారు.')}</p>`}</div></article></section>
+    ${cs.length ? `<section class="school"><div class="ph"><img src="${imgSrc('embroidery')}" alt="" loading="lazy"></div><div class="tx"><h2>${L('Learn tailoring with us', 'మా దగ్గర కుట్టు నేర్చుకోండి')}</h2><p>${L('Start with no experience. Come to the shop, or learn from home on your phone.', 'అనుభవం అవసరం లేదు. షాపుకు రండి, లేదా ఇంటి నుండే ఫోన్‌లో నేర్చుకోండి.')}</p>
+      ${cs.slice(0, 5).map((c, i) => `<button class="lv" data-act="course" aria-expanded="${!i}"><b>${esc(cname(c))}<i>${weeks(c)}</i></b><span><em>${esc(cnote(c))}</em></span></button>`).join('')}
+      <a class="btn w" href="#/classes">${L('Book a seat', 'సీటు బుక్ చేయండి')}</a><p class="smp">${sampleCourse()}</p></div></section>` : ''}
+    <section class="loop"><div class="paper"><svg viewBox="30 40 460 336" role="img" aria-label="${L('Blouse front pattern', 'బ్లౌజ్ ముందు భాగం')}"><path class="cut" d="${cutPath('Round')}"/><path class="m" d="M128 214H392M260 190V352M86 110v84"/><text x="300" y="206">${L('Chest', 'ఛాతి')}</text><text x="268" y="340">${L('Length', 'పొడవు')}</text><text x="60" y="246">${L('Sleeve', 'స్లీవ్')}</text></svg><div class="necks" role="group" aria-label="${L('Neck design', 'నెక్ డిజైన్')}">${[['Round', 'రౌండ్'], ['Square', 'స్క్వేర్'], ['V neck', 'వి నెక్'], ['Boat neck', 'బోట్']].map((n, i) => `<button data-act="neck" data-n="${n[0]}" aria-pressed="${!i}">${L(n[0].replace('Boat neck', 'Boat'), n[1])}</button>`).join('')}</div></div>
+      <div><h2>${L('Bring the cloth. We will stitch it.', 'బట్ట తీసుకురండి. మేము కుడతాం.')}</h2><p>${L('Tap a neck to see the shape. Choose sleeves and work next, and we call you to confirm before cutting. From ₹650.', 'నెక్ నొక్కి ఆకారం చూడండి. తర్వాత స్లీవ్స్, వర్క్ ఎంచుకోండి. కత్తిరించే ముందు ఫోన్ చేసి నిర్ధారిస్తాం. ₹650 నుండి.')}</p><a class="btn" id="mk" href="#/custom?neck=Round">${L('Design my blouse', 'నా బ్లౌజ్ డిజైన్ చేయండి')}</a></div></section>
+    ${okReviews().length ? `<section class="said"><h2>${L('Our customers say', 'మా కస్టమర్ల మాట')}</h2><div class="rail">${okReviews().slice(0, 6).map(rev).join('')}</div>${sampleNote()}<p><a class="lnk" href="#/reviews">${L('Read all reviews', 'అన్ని రివ్యూలు చదవండి')}${icon('caret-right')}</a></p></section>` : ''}`;
+  },
+  classes() {
+    const cs = courses(), open = cs.find(c => c.seats > 0);
+    const head = `<section class="chead"><div><h1>${L('Learn tailoring with us', 'మా దగ్గర కుట్టు నేర్చుకోండి')}</h1><p class="lead">${L('Start with no experience. Come to the shop, or learn from home on your phone.', 'అనుభవం అవసరం లేదు. షాపుకు రండి, లేదా ఇంటి నుండే ఫోన్‌లో నేర్చుకోండి.')}</p>${lesson(icon('play') + L('Watch a free lesson', 'ఉచిత పాఠం చూడండి'), 'btn ghost')}</div><div class="im"><img src="${imgSrc('tailor')}" alt="${L('Woman stitching red cloth at a sewing machine', 'కుట్టు మిషన్‌పై ఎర్ర బట్ట కుడుతున్న మహిళ')}"></div></section>`;
+    if (!cs.length) return `<div class="wrap sec">${head}${empty('graduation-cap', L('New classes soon', 'త్వరలో కొత్త క్లాసులు'), L('Please ask us on WhatsApp.', 'వాట్సాప్‌లో అడగండి.'), '#/', L('Go home', 'హోమ్‌కి వెళ్ళండి'))}</div>`;
+    return `<div class="wrap sec">${head}<form data-form="classes" class="cform" novalidate><div>
+      <fieldset><legend>${L('Choose your course', 'మీ కోర్సు ఎంచుకోండి')}</legend><div class="opts">${cs.map(c => `<label class="opt crs ${c.seats > 0 ? '' : 'full'}"><input type="radio" name="course" value="${esc(c.id)}" ${c === open ? 'checked' : ''} ${c.seats > 0 ? '' : 'disabled'}><span><strong>${esc(cname(c))}</strong><small>${esc(cnote(c))}</small></span><b>${c.fee ? rupee(c.fee) : L('Ask for fee', 'ఫీజు అడగండి')}<small>${weeks(c)}</small><small class="${c.seats > 3 ? '' : 'st no'}">${c.seats > 0 ? L(`${c.seats} ${c.seats === 1 ? 'seat' : 'seats'} left`, `${c.seats} సీట్లు ఉన్నాయి`) : L('Batch full', 'సీట్లు నిండాయి')}</small></b></label>`).join('')}</div></fieldset>
+      <fieldset><legend>${L('Where will you learn?', 'ఎక్కడ నేర్చుకుంటారు?')}</legend><div class="opts c2">${radio('where', 'At the shop', icon('storefront') + L('At the shop', 'షాపులో'), 1)}${radio('where', 'At home, on phone', icon('house') + L('At home, on phone', 'ఇంట్లో, ఫోన్‌లో'))}</div></fieldset>
+      <div class="two">${field('name', L('Your name', 'మీ పేరు'), 'autocomplete="name" maxlength="80"')}${field('phone', L('Mobile number', 'మొబైల్ నంబర్'), 'type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"')}</div></div>
+      <div class="est"><span id="cn"></span><b id="cf"></b><p style="margin:8px 0 18px">${L('Pay at the shop after we call you. Nothing to pay now.', 'మేము ఫోన్ చేశాక షాపులో చెల్లించండి. ఇప్పుడు ఏమీ కట్టనవసరం లేదు.')}</p><button class="btn w full" ${open ? '' : 'disabled'}>${L('Book a seat', 'సీటు బుక్ చేయండి')}</button></div></form><p class="note">${sampleCourse()}</p></div>`;
   },
   list(kind, type, q) {
     const all = TYPES[kind], K = KINDS[kind], base = `#/${K.url}`;
@@ -95,19 +121,19 @@ const pages = {
     return `<div class="wrap"><a class="back" href="#/${KINDS[p.kind].url}/${p.type}">${icon('arrow-left')}${t ? P(t.name) : L('Back', 'వెనక్కి')}</a><div class="pd"><div class="pdl"><div class="gal ${p.imgs.length > 1 ? 'peek' : ''}">${p.imgs.map(m => `<button class="zoom" data-act="zoom" aria-label="${L('Zoom photo', 'ఫోటో పెద్దగా చూడండి')}"><img src="${imgSrc(m)}" alt="${esc(pname(p))}"></button>`).join('')}</div><p class="hint">${icon('magnifying-glass')}${L('Touch the photo to see it bigger', 'పెద్దగా చూడటానికి ఫోటోపై నొక్కండి')}</p></div>
       <form data-form="add" data-id="${esc(p.id)}" novalidate><h1>${esc(pname(p))}</h1>${price(p)}${stock(p)}
       <div class="facts"><div><small>${L('Fabric', 'బట్ట')}</small><b>${esc(lang === 'te' ? FABRIC_TE[p.fabric] || p.fabric : p.fabric)}</b></div><div><small>${L('Colour', 'రంగు')}</small><b><span class="dot" style="background:${c[2]}"></span>${esc(P(c))}</b></div>${S ? `<div><small>${L('Length', 'పొడవు')}</small><b>${L('5.5 metres', '5.5 మీటర్లు')}</b></div><div><small>${L('Blouse piece', 'బ్లౌజ్ పీస్')}</small><b>${L('Included', 'ఉంది')}</b></div>` : p.kind === 'dress' && INSIDE[p.type] ? `<div class="wide"><small>${L('You get', 'ఇందులో ఉండేవి')}</small><b>${P(INSIDE[p.type])}</b></div>` : ''}</div>
-      ${p.stock > 0 ? (S ? `<fieldset><legend>${L('Do you want the blouse stitched?', 'బ్లౌజ్ కుట్టించాలా?')}</legend><div class="opts">${radio('opt', '', L('No, only the saree', 'వద్దు, చీర మాత్రమే'), 1)}${radio('opt', 'stitch', L('Yes, stitch my blouse', 'అవును, బ్లౌజ్ కుట్టండి'), 0, `<b>+ ${rupee(CONFIG.stitchingFee)}</b>`)}</div></fieldset>` : `<fieldset><legend>${p.kind === 'dress' ? L('Choose your size', 'మీ సైజు ఎంచుకోండి') : L('Choose your size (chest, inches)', 'మీ సైజు ఎంచుకోండి (ఛాతి, అంగుళాలు)')}</legend><div class="opts row">${(p.kind === 'dress' ? ['S', 'M', 'L', 'XL', 'XXL'] : [32, 34, 36, 38, 40, 42, 44]).map(s => radio('opt', s, s)).join('')}</div><span class="st no" id="sizeErr" role="alert"></span></fieldset>`) : ''}
+      ${p.stock > 0 ? (S ? `<fieldset><legend>${L('Do you want the blouse stitched?', 'బ్లౌజ్ కుట్టించాలా?')}</legend><div class="opts">${radio('opt', '', L('No, only the saree', 'వద్దు, చీర మాత్రమే'), 1)}${radio('opt', 'stitch', L('Yes, stitch my blouse', 'అవును, బ్లౌజ్ కుట్టండి'), 0, `<b>+ ${rupee(CONFIG.stitchingFee)}</b>`)}</div></fieldset>` : `<fieldset><legend>${p.kind === 'dress' ? L('Choose your size', 'మీ సైజు ఎంచుకోండి') : L('Choose your size (chest, inches)', 'మీ సైజు ఎంచుకోండి (ఛాతి, అంగుళాలు)')}</legend><div class="opts row">${(p.kind === 'dress' ? ['S', 'M', 'L', 'XL', 'XXL'] : [32, 34, 36, 38, 40, 42, 44]).map(s => radio('opt', s, s)).join('')}</div><span class="st no sizeErr" role="alert"></span></fieldset>`) : ''}
       <div class="acts">${p.stock > 0 ? `<button class="btn full" name="go" value="cart">${icon('bag')}${L('Add to cart', 'కార్ట్‌లో వేయండి')}</button>` : `<button class="btn full" disabled>${L('Sold out', 'అయిపోయింది')}</button>`}<a class="btn ghost full" target="_blank" rel="noopener" href="${esc(waLink(ask))}">${icon('whatsapp-logo')}${L('Ask on WhatsApp', 'వాట్సాప్‌లో అడగండి')}</a></div>
       <ul class="trust"><li>${icon('money')}${L('Pay cash when it reaches home', 'ఇంటికి వచ్చాక డబ్బు ఇవ్వండి')}</li><li>${icon('truck')}${L(`Free delivery above ${rupee(CONFIG.freeDeliveryAbove)}`, `${rupee(CONFIG.freeDeliveryAbove)} పైన ఉచిత డెలివరీ`)}</li></ul></form></div>
       <section style="padding-bottom:56px"><h2>${L('You may also like', 'ఇవి కూడా చూడండి')}</h2><div class="grid">${live().filter(x => x.id !== p.id && x.kind === p.kind && x.stock > 0).sort((a, b) => (b.type === p.type) - (a.type === p.type)).slice(0, 4).map(card).join('')}</div></section></div>`;
   },
-  custom() {
+  custom(q) {
     const body = 'M{n}L92 16 112 42 97 52 90 42 88 90 32 90 30 42 23 52 8 42 28 16Z';
     const neck = [['Round', 'రౌండ్', '44 10C44 40 76 40 76 10'], ['Pot neck', 'పాట్ నెక్', '46 10C54 18 42 22 42 32 42 48 78 48 78 32 78 22 66 18 74 10'], ['V neck', 'వి నెక్', '44 10L60 48 76 10'], ['Square', 'స్క్వేర్', '45 10L45 38 75 38 75 10'], ['Boat neck', 'బోట్ నెక్', '36 13C46 24 74 24 84 13'], ['Sweetheart', 'స్వీట్‌హార్ట్', '43 10L43 32C48 24 57 28 60 40 63 28 72 24 77 32L77 10']];
     const opt = (n, en, te, on, extra) => radio(n, en, L(en, te), on, extra);
     return `<div class="wrap sec"><h1>${L('Design your own', 'మీకు నచ్చిన డిజైన్')}</h1><p class="lead">${L('Choose by touching the pictures. We will call you to confirm everything.', 'బొమ్మలపై నొక్కి ఎంచుకోండి. మేము ఫోన్ చేసి అన్నీ నిర్ధారిస్తాం.')}</p>
       <form data-form="custom" class="cform" style="margin-top:30px" novalidate><div>
       <fieldset><legend>${L('What should we stitch?', 'ఏం కుట్టాలి?')}</legend><div class="opts c2">${opt('what', 'Blouse', 'బ్లౌజ్', 1)}${opt('what', 'Saree and blouse', 'చీర, బ్లౌజ్')}${opt('what', 'Lehenga', 'లెహంగా')}${opt('what', 'Half saree', 'లంగా ఓణీ')}${opt('what', 'Kurta or chudidar', 'కుర్తా లేదా చుడీదార్')}${opt('what', 'Kids pattu dress', 'పిల్లల పట్టు డ్రెస్')}</div></fieldset>
-      <fieldset><legend>${L('Neck design', 'నెక్ డిజైన్')}</legend><div class="pics">${neck.map((n, i) => `<label class="opt"><input type="radio" name="neck" value="${n[0]}" ${i ? '' : 'checked'}><svg class="n" viewBox="0 0 120 98" aria-hidden="true"><path d="${body.replace('{n}', n[2])}"/></svg>${L(n[0], n[1])}</label>`).join('')}</div></fieldset>
+      <fieldset><legend>${L('Neck design', 'నెక్ డిజైన్')}</legend><div class="pics">${neck.map((n, i) => `<label class="opt"><input type="radio" name="neck" value="${n[0]}" ${n[0] === (neck.some(x => x[0] === q.get('neck')) ? q.get('neck') : 'Round') ? 'checked' : ''}><svg class="n" viewBox="0 0 120 98" aria-hidden="true"><path d="${body.replace('{n}', n[2])}"/></svg>${L(n[0], n[1])}</label>`).join('')}</div></fieldset>
       <fieldset><legend>${L('Sleeves', 'స్లీవ్స్')}</legend><div class="opts c2 sl">${opt('sleeve', 'Short', 'షార్ట్', 1)}${opt('sleeve', 'Elbow', 'ఎల్బో (మోచేతి వరకు)')}${opt('sleeve', 'Puff', 'పఫ్')}${opt('sleeve', 'Full', 'ఫుల్')}</div></fieldset>
       <fieldset><legend>${L('Work', 'వర్క్')}</legend><div class="opts c2">${opt('work', 'Plain', 'ప్లెయిన్', 1)}${opt('work', 'Piping and lace', 'పైపింగ్, లేస్', 0, '<b>+ ₹350</b>')}${opt('work', 'Computer embroidery', 'కంప్యూటర్ ఎంబ్రాయిడరీ', 0, '<b>+ ₹1,200</b>')}${opt('work', 'Maggam work', 'మగ్గం వర్క్', 0, '<b>+ ₹3,000</b>')}</div></fieldset>
       <div class="f"><span class="lab">${L('Photo of the design you like (optional)', 'మీకు నచ్చిన డిజైన్ ఫోటో (ఉంటే)')}</span><label class="up" id="up">${icon('camera')}<span>${L('Touch to add a photo', 'ఫోటో పెట్టడానికి నొక్కండి')}</span><input type="file" accept="image/*" data-photo aria-label="${L('Add a photo', 'ఫోటో పెట్టండి')}"></label></div>
@@ -145,7 +171,8 @@ const pages = {
     return `<div class="wrap sec"><h1>${L('My orders', 'నా ఆర్డర్లు')}</h1><div class="revs">${os.map(o => `<article class="rev"><b>${o.id}: ${s[o.status]}</b>${o.items.map(i => { const p = Store.product(i.id); return `<div class="who" style="margin:0">${p ? `<img src="${imgSrc(p.imgs[0], 1)}" alt="">` : ''}<div><b>${esc(p ? pname(p) : i.name)}</b><small>x ${i.qty}</small></div></div>`; }).join('')}<div class="price">${rupee(o.total)}</div></article>`).join('')}</div></div>`;
   },
   search() { return `<div class="wrap sec"><h1>${L('Search', 'వెతకండి')}</h1><div class="f" style="max-width:640px;margin-top:20px"><label for="q">${L('Type a saree name, colour or number', 'చీర పేరు, రంగు లేదా నంబర్ రాయండి')}</label><input id="q" type="search" autocomplete="off"></div><div id="res"></div></div>`; },
-  thanks() { return `<div class="wrap"><div class="empty done">${icon('check')}<h2>${L('We got your design', 'మీ డిజైన్ అందింది')}</h2><p>${L('In the real shop, we would now call you to take measurements.', 'అసలు షాపులో, ఇప్పుడు మేము ఫోన్ చేసి కొలతలు తీసుకుంటాం.')}</p><a class="btn" href="#/sarees">${L('See sarees', 'చీరలు చూడండి')}</a></div></div>`; },
+  thanks(b) { if (b === 'class') return `<div class="wrap"><div class="empty done">${icon('check')}<h2>${L('Your seat request is with us', 'మీ సీటు అభ్యర్థన అందింది')}</h2><p>${L('In the real shop, we would now call you with the start date.', 'అసలు షాపులో, ఇప్పుడు మేము ఫోన్ చేసి ప్రారంభ తేదీ చెబుతాం.')}</p><a class="btn" href="#/">${L('Go home', 'హోమ్‌కి వెళ్ళండి')}</a></div></div>`;
+    return `<div class="wrap"><div class="empty done">${icon('check')}<h2>${L('We got your design', 'మీ డిజైన్ అందింది')}</h2><p>${L('In the real shop, we would now call you to take measurements.', 'అసలు షాపులో, ఇప్పుడు మేము ఫోన్ చేసి కొలతలు తీసుకుంటాం.')}</p><a class="btn" href="#/sarees">${L('See sarees', 'చీరలు చూడండి')}</a></div></div>`; },
   missing() { return `<div class="wrap">${empty('magnifying-glass', L('This page is not here', 'ఈ పేజీ లేదు'), L('It may have been sold or removed.', 'అది అమ్ముడై ఉండవచ్చు లేదా తీసేసి ఉండవచ్చు.'), '#/', L('Go home', 'హోమ్‌కి వెళ్ళండి'))}</div>`; }
 };
 
@@ -176,15 +203,17 @@ function route(keep) {
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'), [a = '', b] = path.split('/').map(decodeURIComponent), q = new URLSearchParams(qs);
   const section = a === 'product' ? KINDS[Store.product(b)?.kind]?.url || '' : a;
   cur = { a, b, q, section }; photo = ''; document.body.dataset.page = a || 'home';
-  const html = a === '' ? pages.home() : kindOf(a) ? pages.list(kindOf(a), b, q) : ['product', 'order'].includes(a) ? pages[a](b) : ['custom', 'reviews', 'cart', 'checkout', 'orders', 'search', 'thanks'].includes(a) ? pages[a]() : pages.missing();
+  const html = a === '' ? pages.home() : kindOf(a) ? pages.list(kindOf(a), b, q) : ['product', 'order'].includes(a) ? pages[a](b) : ['custom', 'classes', 'reviews', 'cart', 'checkout', 'orders', 'search', 'thanks'].includes(a) ? pages[a](a === 'custom' ? q : b) : pages.missing();
   frame(section); $('#main').innerHTML = `<div class="${keep ? '' : 'page'}">${html}</div>`;
   document.title = `${a ? ($('#main h1, #main h2')?.textContent || '') + ' | ' : ''}${P(CONFIG.name)}`;
   if (!keep) { scrollTo(0, 0); $('#toast').classList.remove('on'); if (route.ready) $('#main').focus({ preventScroll: true }); } route.ready = true;
-  if (a === 'custom') estimate(); if (a === 'search') { $('#q').focus(); }
+  if (a === 'custom') estimate(); if (a === 'classes') courseSum(); if (a === 'search') { $('#q').focus(); }
 }
 const WORK = { 'Plain': 0, 'Piping and lace': 350, 'Computer embroidery': 1200, 'Maggam work': 3000 }, BASE = { 'Blouse': 650, 'Saree and blouse': 900, 'Lehenga': 3500, 'Kids pattu dress': 1800, 'Half saree': 2200, 'Kurta or chudidar': 750 };
 const estOf = f => BASE[f.get('what')] + WORK[f.get('work')];
 function estimate() { $('#est').textContent = rupee(estOf(new FormData($('[data-form=custom]')))); }
+
+function courseSum() { const f = $('[data-form=classes]'); if (!f) return; const c = courses().find(x => x.id === new FormData(f).get('course')); $('#cn').textContent = c ? `${cname(c)}, ${weeks(c)}` : L('All batches are full', 'అన్ని సీట్లు నిండాయి'); $('#cf').textContent = c ? c.fee ? rupee(c.fee) : L('Ask for fee', 'ఫీజు అడగండి') : ''; }
 
 /* ---------- forms ---------- */
 function showPhoto() { const u = $('#up'); u.querySelector('img,.i')?.remove(); u.insertAdjacentHTML('afterbegin', `<img src="${photo}" alt="">`); $('span', u).textContent = L('Photo added. Touch to change.', 'ఫోటో పెట్టారు. మార్చడానికి నొక్కండి.'); }
@@ -195,7 +224,7 @@ const RULES = {
 };
 function valid(form) { let first; for (const k in RULES) { const el = form.elements[k]; if (!el) continue; const e = RULES[k](el.value); el.setAttribute('aria-invalid', !!e); $('#' + k + '-e').textContent = e; if (e) first ??= el; } first?.focus(); return !first; }
 const submit = {
-  add(form, f) { const p = Store.product(form.dataset.id), opt = f.get('opt'); if (p.kind !== 'saree' && !opt) { $('#sizeErr').textContent = L('Please choose a size', 'సైజు ఎంచుకోండి'); form.querySelector('[name=opt]').focus(); return; } if ($('#sizeErr')) $('#sizeErr').textContent = ''; addToCart(p.id, opt || ''); },
+  add(form, f) { const p = Store.product(form.dataset.id), opt = f.get('opt'); if (p.kind !== 'saree' && !opt) { $('.sizeErr', form).textContent = L('Please choose a size', 'సైజు ఎంచుకోండి'); form.querySelector('[name=opt]').focus(); return; } const er = $('.sizeErr', form); if (er) er.textContent = ''; addToCart(p.id, opt || ''); },
   order(form, f) {
     if (!valid(form)) return; const c = lines(), t = totals(c);
     const o = Store.placeOrder({ name: f.get('name').trim(), phone: f.get('phone').trim(), address: f.get('address').trim(), pin: f.get('pin').trim(), pay: f.get('pay'), items: c.map(i => ({ id: i.id, qty: i.qty, opt: i.opt, price: i.price, name: i.p.name })), fee: t.fee, total: t.total });
@@ -205,6 +234,11 @@ const submit = {
     if (!valid(form)) return; const rs = Store.requests(), g = k => String(f.get(k) || '').trim();
     const ok = Store.saveRequests([{ id: Store.nextId(rs, 'C', 100), at: Date.now(), name: g('name'), phone: g('phone'), what: g('what'), neck: g('neck'), sleeve: g('sleeve'), work: g('work'), need: g('need'), note: g('note'), photo, est: estOf(f), status: 'new' }, ...rs]);
     ok ? location.hash = '#/thanks' : toast(L('Could not save. Try without the photo.', 'సేవ్ కాలేదు. ఫోటో లేకుండా ప్రయత్నించండి.'));
+  },
+  classes(form, f) {
+    const c = courses().find(x => x.id === f.get('course') && x.seats > 0); if (!c) { route(true); return toast(L('This batch is full. Choose another.', 'సీట్లు నిండాయి. వేరేది ఎంచుకోండి.')); }
+    if (!valid(form)) return; const bs = Store.bookings();
+    Store.saveBookings([{ id: Store.nextId(bs, 'T', 100), at: Date.now(), name: f.get('name').trim(), phone: f.get('phone').trim(), course: c.id, courseName: c.name, where: f.get('where'), status: 'new' }, ...bs]) ? location.hash = '#/thanks/class' : toast(L('Could not save. Please try again.', 'సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.'));
   },
   review(form, f) {
     if (!valid(form)) return; const rs = Store.reviews();
@@ -217,15 +251,26 @@ addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const d = b.dataset;
   if (d.act === 'lang') { lang = lang === 'te' ? 'en' : 'te'; Store.setLang(lang);
     const y = scrollY, old = $('main form'), kept = old ? [...new FormData(old)].filter(x => typeof x[1] === 'string') : [], ph = photo; route(true);
-    const fm = $('main form'); if (fm) kept.forEach(([k, v]) => { if (fm.elements[k]) fm.elements[k].value = v; }); if (cur.a === 'custom') { photo = ph; if (ph) showPhoto(); estimate(); } scrollTo(0, y); }
+    const fm = $('main form'); if (fm) kept.forEach(([k, v]) => { if (fm.elements[k]) fm.elements[k].value = v; }); if (cur.a === 'custom') { photo = ph; if (ph) showPhoto(); estimate(); } if (cur.a === 'classes') courseSum(); scrollTo(0, y); }
   if (d.act === 'add') addToCart(d.id, '');
+  if (d.act === 'lesson') toast(L('The lesson video will be added by the shop', 'పాఠం వీడియో షాపు పెడుతుంది'));
+  if (d.act === 'roll') { const r = $('.roll'); r.scrollBy({ left: d.d * r.clientWidth * .7, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  if (d.act === 'course') document.querySelectorAll('.lv').forEach(x => x.setAttribute('aria-expanded', x === b && b.getAttribute('aria-expanded') !== 'true'));
+  if (d.act === 'neck') { const o = $('.cut'), n = o.cloneNode(); n.setAttribute('d', cutPath(d.n)); o.replaceWith(n); document.querySelectorAll('.necks button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#mk').href = '#/custom?neck=' + encodeURIComponent(d.n); }
   if (d.act === 'zoom') { const r = b.getBoundingClientRect(); b.firstChild.style.transformOrigin = e.detail ? `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%` : '50% 50%'; b.classList.toggle('in'); }
   if (d.act === 'qty' || d.act === 'rm') { const c = lines(); d.act === 'rm' ? c.splice(d.n, 1) : c[d.n].qty += +d.d; Store.saveCart(bare(c)); const y = scrollY; route(true); scrollTo(0, y); }
 });
+/* Pull the saree sideways with the mouse. Touch screens already scroll it by themselves. */
+let drag = null;
+addEventListener('pointerdown', e => { const r = e.target.closest('.roll'); if (r && e.pointerType === 'mouse' && !e.button) drag = { r, x: e.clientX, s: r.scrollLeft, moved: false }; });
+addEventListener('pointermove', e => { if (!drag || drag.up) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true; drag.r.scrollLeft = drag.s - dx; });
+addEventListener('pointerup', () => { if (drag) { drag.up = true; setTimeout(() => drag = null); } });
+addEventListener('dragstart', e => { if (e.target.closest('.roll')) e.preventDefault(); });
+addEventListener('click', e => { if (drag?.moved) { e.preventDefault(); e.stopPropagation(); } }, true);
 addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.filter) { const q = cur.q; t.value ? q.set(t.dataset.filter, t.value) : q.delete(t.dataset.filter); history.replaceState(null, '', `#/${cur.a}/${cur.b}${q.size ? '?' + q : ''}`); const y = scrollY, k = t.dataset.filter; route(true); scrollTo(0, y); $(`[data-filter=${k}]`).focus({ preventScroll: true }); }
-  if (t.closest('[data-form=custom]') && t.type === 'radio') estimate();
+  if (t.closest('[data-form=custom]') && t.type === 'radio') estimate(); if (t.name === 'course') courseSum();
   if ('photo' in t.dataset && t.files[0]) { try { photo = await shrinkPhoto(t.files[0]); showPhoto(); } catch { toast(L('This photo did not open. Try another.', 'ఈ ఫోటో తెరుచుకోలేదు. వేరేది ప్రయత్నించండి.')); } }
 });
 addEventListener('input', e => {
@@ -235,5 +280,5 @@ addEventListener('input', e => {
 });
 addEventListener('hashchange', () => route());
 /* Admin changes in another tab show up here straight away, unless the customer is filling a form */
-addEventListener('storage', () => { if (!['custom', 'checkout', 'reviews', 'search'].includes(cur.a)) { const y = scrollY; route(true); scrollTo(0, y); } });
+addEventListener('storage', () => { if (!['custom', 'classes', 'checkout', 'reviews', 'search'].includes(cur.a)) { const y = scrollY; route(true); scrollTo(0, y); } });
 route();

@@ -8,6 +8,7 @@ const CONFIG = {
   freeDeliveryAbove: 2000,
   deliveryFee: 80,
   stitchingFee: 650,       // blouse stitching added to a saree
+  lessonVideo: '',         // link to the free lesson, e.g. a YouTube address. While empty, the button says it is coming.
   lowStock: 3,             // admin warns at this number or below
   demoLogin: { user: 'admin', pass: 'demo123' } // DEMO ONLY. A real site needs a real server login.
 };

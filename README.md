@@ -1,6 +1,6 @@
 # Shravanti Designers: demo website
 
-A phone-first shop for sarees, traditional dresses and blouses in English and Telugu, with an admin dashboard. Plain HTML, CSS and JavaScript: nothing to install or build.
+A shop for phone and desktop, selling sarees, traditional dresses, blouses and tailoring classes in English and Telugu, with an admin dashboard. Plain HTML, CSS and JavaScript: nothing to install or build.
 
 - Shop: `index.html`
 - Admin: `admin.html` (the demo login is shown on the login page)
@@ -22,7 +22,7 @@ A phone-first shop for sarees, traditional dresses and blouses in English and Te
 
 ## What is a demo, and what the real site needs
 
-- Stock, orders, requests and reviews are saved only in the visitor's own browser. An order placed on one phone is **not** visible in the admin page on another.
+- Stock, orders, requests, class bookings and reviews are saved only in the visitor's own browser. An order placed on one phone is **not** visible in the admin page on another.
 - The admin login is for show. It is not secure.
 - No payment is taken. Prices, products and reviews are samples.
 

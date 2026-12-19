@@ -21,7 +21,13 @@ const Store = (() => {
     { id: 'C102', at: ago(6), name: 'Sample: Sravani', phone: '9000000005', what: 'Blouse', neck: 'Pot neck', sleeve: 'Puff', work: 'Maggam work', need: '', note: 'For my sister\'s wedding. I will bring my own cloth.', photo: '', est: 3650, status: 'new' },
     { id: 'C101', at: ago(52), name: 'Sample: Aruna', phone: '9000000006', what: 'Lehenga', neck: 'Boat neck', sleeve: 'Elbow', work: 'Computer embroidery', need: '', note: 'Green and pink, for my daughter, age 9.', photo: '', est: 4700, status: 'stitching' }
   ];
+  const seedBookings = () => [
+    { id: 'T102', at: ago(9), name: 'Sample: Swapna', phone: '9000000007', course: 'K1', courseName: 'Basic stitching', where: 'At the shop', status: 'new' },
+    { id: 'T101', at: ago(70), name: 'Sample: Jyothi', phone: '9000000008', course: 'K3', courseName: 'Maggam and bridal work', where: 'At home, on phone', status: 'joined' }
+  ];
   const api = {
+    courses: () => read('courses', null) || SEED_COURSES.map(c => ({ ...c })), saveCourses: v => write('courses', v),
+    bookings: () => read('bookings', null) || seedBookings(), saveBookings: v => write('bookings', v),
     products: () => read('products', null) || SEED_PRODUCTS.map(p => ({ ...p })),
     saveProducts: v => write('products', v),
     product: id => api.products().find(p => p.id === id),
@@ -47,7 +53,7 @@ const Store = (() => {
       write('mine', [o.id, ...api.mine()]); api.saveCart([]);
       return o;
     },
-    reset() { ['products', 'orders', 'requests', 'reviews', 'cart', 'mine'].forEach(k => localStorage.removeItem(K + k)); }
+    reset() { ['products', 'orders', 'requests', 'reviews', 'courses', 'bookings', 'cart', 'mine'].forEach(k => localStorage.removeItem(K + k)); }
   };
   return api;
 })();
