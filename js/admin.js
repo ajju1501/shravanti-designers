@@ -109,7 +109,7 @@ const acts = {
   csv() {
     const c = v => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
     const rows = [['Number', 'Name', 'Kind', 'Type', 'Fabric', 'Price', 'Stock', 'Value'], ...Store.products().map(p => [p.id, p.name, p.kind, typeName(p), p.fabric, p.price, p.stock, p.price * p.stock])];
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(c).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'shravanti-inventory.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(c).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'sravanthi-inventory.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 };
 addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) acts[b.dataset.a](b.dataset); });

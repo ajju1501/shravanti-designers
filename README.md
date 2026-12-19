@@ -1,4 +1,4 @@
-# Shravanti Designers: demo website
+# Sravanthi Designers: demo website
 
 A shop for phone and desktop, selling sarees, traditional dresses, blouses and tailoring classes in English and Telugu, with an admin dashboard. Plain HTML, CSS and JavaScript: nothing to install or build.
 

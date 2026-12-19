@@ -25,7 +25,7 @@ function frame(section) {
     <a class="ib" href="#/search" aria-label="${L('Search', 'వెతకండి')}">${icon('magnifying-glass')}</a>
     <a class="ib" href="#/cart" aria-label="${L('Cart', 'కార్ట్')}, ${n}">${icon('bag')}${n ? `<span class="count">${n}</span>` : ''}</a></div>`;
   $('#tabs').innerHTML = [['', 'house', L('Home', 'హోమ్')], ...NAV().filter(n => n[0] !== 'reviews')].map(([k, i, t, s]) => `<a href="#/${k}" class="${section === k ? 'on' : ''}">${icon(i)}${s || t}</a>`).join('');
-  $('#wa').href = waLink(L('Hello Shravanti Designers, I want to ask about sarees and blouses.', 'నమస్తే శ్రావంతి డిజైనర్స్, చీరలు, బ్లౌజుల గురించి అడగాలి.'));
+  $('#wa').href = waLink(L('Hello Sravanthi Designers, I want to ask about sarees and blouses.', 'నమస్తే శ్రావంతి డిజైనర్స్, చీరలు, బ్లౌజుల గురించి అడగాలి.'));
   $('#wa').setAttribute('aria-label', L('Chat on WhatsApp', 'వాట్సాప్‌లో మాట్లాడండి')); $('#wa').innerHTML = icon('whatsapp-logo');
   $('#foot').innerHTML = `<div class="wrap"><div class="cols"><div><div class="logo">${logo}</div>
       <p>${icon('map-pin')}${esc(P(CONFIG.address))}</p><p>${icon('storefront')}${esc(P(CONFIG.hours))}</p>${CONFIG.phone ? `<p>${icon('phone')}<a href="tel:${esc(CONFIG.phone)}">${esc(CONFIG.phone)}</a></p>` : ''}</div>
