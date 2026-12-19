@@ -23,7 +23,7 @@ const views = {
     <section class="pan"><h2>Latest orders</h2>${os.slice(0, 4).map(o => `<div class="row"><div>${esc(o.name)}<small>${esc(o.id)}, ${when(o.at)}</small></div><b class="num">${rupee(o.total)}</b><span class="tag">${OST[o.status]}</span></div>`).join('') || '<p class="mut">No orders yet.</p>'}</section></div></div>`;
   },
   inventory() {
-    return `<div class="head"><h1>Inventory</h1><button class="btn g" data-a="csv">${icon('download-simple')}Download list</button><button class="btn" data-a="edit">${icon('plus')}Add product</button></div>
+    return `<div class="head"><h1>Inventory</h1><button class="btn g" data-a="csv">${icon('download-simple')}<span>Download<span class="x"> list</span></span></button><button class="btn" data-a="edit">${icon('plus')}Add product</button></div>
     <div class="tools"><input type="search" data-f="q" placeholder="Search name or number" aria-label="Search name or number" value="${esc(flt.q)}"><select data-f="kind" aria-label="Section">${opts({ '': 'All products', saree: 'Sarees', blouse: 'Blouses', dress: 'Dresses' }, flt.kind)}</select><select data-f="type" aria-label="Type">${opts({ '': 'All types', ...Object.fromEntries((flt.kind ? TYPES[flt.kind] : Object.values(TYPES).flat()).map(t => [t.id, t.name[0]])) }, flt.type)}</select><select data-f="st" aria-label="Stock">${opts({ '': 'Any stock', low: 'Low or sold out', out: 'Sold out', hid: 'Hidden from shop' }, flt.st)}</select></div><div class="tw" id="tbl">${table()}</div>`;
   },
   orders() {
@@ -41,7 +41,7 @@ const views = {
     return `<div class="head"><h1>Reviews</h1></div><div class="list">${Store.reviews().map(r => `<article class="job"><div class="top"><b>${esc(r.name)}</b><span class="mut">${esc(Array.isArray(r.place) ? r.place[0] : r.place)}</span><span>${r.stars} of 5 stars</span><span class="tag ${r.ok ? 'ok' : 'low'}" style="margin-left:auto">${r.ok ? 'Showing in shop' : 'Waiting or hidden'}</span></div><p>${esc(Array.isArray(r.text) ? r.text[0] : r.text)}</p><div class="act"><button class="btn ${r.ok ? 'g' : ''}" data-a="rev" data-id="${esc(r.id)}">${icon(r.ok ? 'eye-slash' : 'eye')}${r.ok ? 'Hide' : 'Show in shop'}</button></div></article>`).join('')}</div>`;
   }
 };
-const MENU = [['overview', 'chart-bar', 'Overview'], ['inventory', 'package', 'Inventory'], ['orders', 'receipt', 'Orders'], ['custom', 'scissors', 'Custom designs'], ['reviews', 'star', 'Reviews']];
+const MENU = [['overview', 'chart-bar', 'Overview'], ['inventory', 'package', 'Inventory'], ['orders', 'receipt', 'Orders'], ['custom', 'scissors', 'Custom<span class="x"> designs</span>'], ['reviews', 'star', 'Reviews']];
 
 function table() {
   const q = flt.q.toLowerCase(), ps = Store.products().filter(p => (!flt.kind || p.kind === flt.kind) && (!flt.type || p.type === flt.type) && (!q || (p.id + ' ' + p.name + ' ' + p.te + ' ' + p.fabric).toLowerCase().includes(q)) && (!flt.st || (flt.st === 'hid' ? p.hidden : flt.st === 'out' ? p.stock <= 0 : p.stock <= CONFIG.lowStock)));
@@ -56,7 +56,7 @@ function draw() {
   const v = views[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
   const badge = { orders: Store.orders().filter(o => o.status === 'new').length, custom: Store.requests().filter(r => r.status === 'new').length, reviews: Store.reviews().filter(r => !r.ok && !r.seen).length };
   app.innerHTML = `<div class="shell"><aside class="side"><div class="top"><div class="logo">${logoHTML(CONFIG.name[0])}</div><a class="ib" href="index.html" target="_blank" aria-label="Open shop" title="Open shop">${icon('storefront')}</a><button class="ib" data-a="reset" aria-label="Reset demo" title="Reset demo data">${icon('arrow-counter-clockwise')}</button><button class="ib" data-a="out" aria-label="Log out" title="Log out">${icon('sign-out')}</button></div><nav class="menu">${MENU.map(([k, i, n]) => `<a href="#${k}" class="${k === v ? 'on' : ''}" ${k === v ? 'aria-current="page"' : ''}>${icon(i)}${n}${badge[k] ? `<b>${badge[k]}</b>` : ''}</a>`).join('')}</nav></aside><main class="main">${views[v]()}</main></div>`;
-  document.title = MENU.find(m => m[0] === v)[2] + ' | Shop admin'; const on = $('.menu .on'); on.parentNode.scrollLeft = on.offsetLeft - 60;
+  document.title = v[0].toUpperCase() + v.slice(1) + ' | Shop admin'; const on = $('.menu .on'); on.parentNode.scrollLeft = on.offsetLeft - 60;
 }
 const redraw = () => { const y = scrollY, x = $('#tbl'); x ? x.innerHTML = table() : draw(); scrollTo(0, y); };
 
