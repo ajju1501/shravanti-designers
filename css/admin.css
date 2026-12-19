@@ -23,3 +23,4 @@ dialog{border:0;border-radius:16px;padding:22px;width:min(640px,calc(100vw - 24p
 @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}.tools{grid-template-columns:2fr 1fr 1fr 1fr}.cols{grid-template-columns:1fr 1fr}.login{grid-template-columns:1fr 1fr}.login .ph{display:block;background:url(../assets/img/shelf.webp) center/cover}}
 @media(min-width:1080px){.shell{display:grid;grid-template-columns:240px 1fr}.side{height:100dvh;border:0;border-right:1px solid var(--line);display:flex;flex-direction:column}.side .top{flex-wrap:wrap;padding:24px 20px 16px;gap:10px 6px}.side .logo{--lg:31px;width:100%}.menu{flex-direction:column;padding:0 12px}.menu a b{margin-left:auto}.main{padding:32px 40px 60px;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:760px){td.ac{white-space:nowrap}}

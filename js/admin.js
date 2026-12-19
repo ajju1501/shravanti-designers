@@ -15,7 +15,7 @@ const views = {
   overview() {
     const ps = Store.products(), os = Store.orders(), low = ps.filter(p => p.stock <= CONFIG.lowStock).sort((a, b) => a.stock - b.stock), open = os.filter(o => o.status === 'new');
     const val = ps.reduce((a, p) => a + p.price * p.stock, 0), pcs = ps.reduce((a, p) => a + p.stock, 0), sales = os.filter(o => o.status !== 'cancelled').reduce((a, o) => a + o.total, 0);
-    const by = [...TYPES.saree.map(t => ['saree', t]), ...TYPES.blouse.map(t => ['blouse', t])].map(([k, t]) => [t.name[0], ps.filter(p => p.kind === k && p.type === t.id).reduce((a, p) => a + p.stock, 0)]).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...by.map(x => x[1]));
+    const by = Object.keys(TYPES).flatMap(k => TYPES[k].map(t => [k, t])).map(([k, t]) => [t.name[0], ps.filter(p => p.kind === k && p.type === t.id).reduce((a, p) => a + p.stock, 0)]).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...by.map(x => x[1]));
     return `<div class="head"><h1>Overview</h1><button class="btn" data-a="edit">${icon('plus')}Add product</button></div>
     <div class="stats"><a class="stat" href="#orders"><small>New orders</small><b>${open.length}</b></a><a class="stat" href="#orders"><small>Total order value</small><b>${rupee(sales)}</b></a><a class="stat" href="#inventory"><small>Pieces in stock</small><b>${pcs}</b></a><a class="stat" href="#inventory"><small>Stock value</small><b>${rupee(val)}</b></a></div>
     <div class="cols"><section class="pan"><h2>Running low or sold out (${low.length})</h2>${low.slice(0, 7).map(p => `<div class="row"><img src="${imgSrc(p.imgs[0], 1)}" alt=""><div>${esc(p.name)}<small>${p.stock} left</small></div><button class="btn g" data-a="edit" data-id="${esc(p.id)}">Update</button></div>`).join('') || '<p class="mut">All stock is fine.</p>'}${low.length > 7 ? '<p style="margin-top:8px"><a href="#inventory" data-a="low">See all low stock</a></p>' : ''}</section>
@@ -24,7 +24,7 @@ const views = {
   },
   inventory() {
     return `<div class="head"><h1>Inventory</h1><button class="btn g" data-a="csv">${icon('download-simple')}Download list</button><button class="btn" data-a="edit">${icon('plus')}Add product</button></div>
-    <div class="tools"><input type="search" data-f="q" placeholder="Search name or number" aria-label="Search name or number" value="${esc(flt.q)}"><select data-f="kind" aria-label="Sarees or blouses">${opts({ '': 'Sarees and blouses', saree: 'Sarees', blouse: 'Blouses' }, flt.kind)}</select><select data-f="type" aria-label="Type">${opts({ '': 'All types', ...Object.fromEntries((flt.kind ? TYPES[flt.kind] : [...TYPES.saree, ...TYPES.blouse]).map(t => [t.id, t.name[0]])) }, flt.type)}</select><select data-f="st" aria-label="Stock">${opts({ '': 'Any stock', low: 'Low or sold out', out: 'Sold out', hid: 'Hidden from shop' }, flt.st)}</select></div><div class="tw" id="tbl">${table()}</div>`;
+    <div class="tools"><input type="search" data-f="q" placeholder="Search name or number" aria-label="Search name or number" value="${esc(flt.q)}"><select data-f="kind" aria-label="Section">${opts({ '': 'All products', saree: 'Sarees', blouse: 'Blouses', dress: 'Dresses' }, flt.kind)}</select><select data-f="type" aria-label="Type">${opts({ '': 'All types', ...Object.fromEntries((flt.kind ? TYPES[flt.kind] : Object.values(TYPES).flat()).map(t => [t.id, t.name[0]])) }, flt.type)}</select><select data-f="st" aria-label="Stock">${opts({ '': 'Any stock', low: 'Low or sold out', out: 'Sold out', hid: 'Hidden from shop' }, flt.st)}</select></div><div class="tw" id="tbl">${table()}</div>`;
   },
   orders() {
     const os = Store.orders();
@@ -66,7 +66,7 @@ function editor(id) {
   const f = (n, l, a = '', c = '') => `<label class="f ${c}">${l}<input name="${n}" value="${esc(p[n] || (n === 'stock' ? p.stock : ''))}" ${a}></label>`;
   dlg.innerHTML = `<form data-form="product" data-id="${esc(id || '')}"><h1 id="dlgT">${id ? 'Edit product' : 'Add product'}</h1>
     <label class="photo">${p.imgs[0] ? `<img src="${imgSrc(p.imgs[0], 1)}" alt="">` : icon('camera')}<span>${id ? 'Touch to change photo' : 'Touch to add photo'}</span><input type="file" accept="image/*" data-photo aria-label="Product photo"></label>
-    <div class="g2">${f('name', 'Name in English', 'required maxlength="80"', 'full')}${f('te', 'Name in Telugu (optional)', 'maxlength="80" lang="te"', 'full')}<label class="f">Saree or blouse<select name="kind">${opts({ saree: 'Saree', blouse: 'Blouse' }, p.kind)}</select></label><label class="f">Type<select name="type">${typeOpts(p.kind, p.type)}</select></label>
+    <div class="g2">${f('name', 'Name in English', 'required maxlength="80"', 'full')}${f('te', 'Name in Telugu (optional)', 'maxlength="80" lang="te"', 'full')}<label class="f">Section<select name="kind">${opts({ saree: 'Saree', blouse: 'Blouse', dress: 'Dress' }, p.kind)}</select></label><label class="f">Type<select name="type">${typeOpts(p.kind, p.type)}</select></label>
     ${f('price', 'Price (₹)', 'type="number" min="1" step="1" required')}${f('mrp', 'Old price (₹, optional)', 'type="number" min="0" step="1"')}${f('stock', 'Pieces in stock', 'type="number" min="0" step="1" required')}<label class="f">Colour<select name="colour">${opts(Object.fromEntries(Object.entries(COLOURS).map(([k, v]) => [k, v[0]])), p.colour)}</select></label>${f('fabric', 'Fabric', 'required list="fab" maxlength="40"', 'full')}<datalist id="fab">${Object.keys(FABRIC_TE).map(x => `<option>${x}</option>`).join('')}</datalist></div>
     <label class="chk"><input type="checkbox" name="isNew" ${p.isNew ? 'checked' : ''}>Show in "New in the shop"</label><p class="err" role="alert"></p><div class="dact"><button type="button" class="btn g" data-a="close">Close</button><button class="btn">Save</button></div></form>`;
   dlg.showModal();
@@ -103,7 +103,7 @@ addEventListener('submit', e => {
   if (!p && !photo) { err.textContent = 'Please add a photo.'; return; }
   if (!f.get('name').trim() || !f.get('fabric').trim()) { err.textContent = 'Please fill the name and fabric.'; return; }
   const kind = f.get('kind'), isAdd = !p;
-  if (isAdd) { const pre = kind === 'saree' ? 'S' : 'B'; p = { id: Store.nextId(ps.filter(x => x.id[0] === pre), pre, 900), imgs: [], hidden: false, added: Date.now() }; ps.unshift(p); }
+  if (isAdd) { const pre = KINDS[kind].code; p = { id: Store.nextId(ps.filter(x => x.id[0] === pre), pre, 900), imgs: [], hidden: false, added: Date.now() }; ps.unshift(p); }
   Object.assign(p, { name: f.get('name').trim(), te: f.get('te').trim(), kind, type: f.get('type'), price: n('price'), mrp: n('mrp'), stock: n('stock'), colour: f.get('colour'), fabric: f.get('fabric').trim(), isNew: f.has('isNew') }); if (photo) p.imgs = [photo];
   if (Store.saveProducts(ps)) { dlg.close(); toast(isAdd ? 'Product added to the shop' : 'Saved'); redraw(); } else err.textContent = 'Could not save. Browser storage is full, use fewer new photos.';
 });

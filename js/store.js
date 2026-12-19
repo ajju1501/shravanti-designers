@@ -4,6 +4,10 @@ const Store = (() => {
   const K = 'sd1_';
   const read = (k, d) => { try { const v = localStorage.getItem(K + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => { try { localStorage.setItem(K + k, JSON.stringify(v)); return true; } catch { return false; } };
+  // Browsers that already saved a product list get the sections added later, once, without losing their changes
+  const old = read('products', null);
+  if (old && read('seed', 1) < 2) write('products', [...old, ...SEED_PRODUCTS.filter(p => p.kind === 'dress' && !old.some(o => o.id === p.id))]);
+  write('seed', 2);
   const ago = h => Date.now() - h * 36e5;
   const item = (id, qty, opt) => { const p = SEED_PRODUCTS.find(x => x.id === id); return { id, qty, opt: opt || '', price: p.price + (opt === 'stitch' ? CONFIG.stitchingFee : 0), name: p.name }; };
   const order = (id, h, name, phone, town, pin, pay, status, items) => { const sub = items.reduce((a, i) => a + i.price * i.qty, 0); const fee = sub >= CONFIG.freeDeliveryAbove ? 0 : CONFIG.deliveryFee; return { id, at: ago(h), name, phone, address: town, pin, pay, status, items, fee, total: sub + fee, sample: true }; };

@@ -1,6 +1,6 @@
 # Shravanti Designers: demo website
 
-A phone-first saree and blouse shop in English and Telugu, with an admin dashboard. Plain HTML, CSS and JavaScript: nothing to install or build.
+A phone-first shop for sarees, traditional dresses and blouses in English and Telugu, with an admin dashboard. Plain HTML, CSS and JavaScript: nothing to install or build.
 
 - Shop: `index.html`
 - Admin: `admin.html` (the demo login is shown on the login page)
@@ -16,7 +16,7 @@ A phone-first saree and blouse shop in English and Telugu, with an admin dashboa
 | What | Where |
 | --- | --- |
 | Shop name, WhatsApp number, phone, address, delivery and stitching charges | `js/config.js` |
-| Sarees, blouses, prices, types, sample reviews | `js/data.js` |
+| Sarees, dresses, blouses, prices, types, sample reviews | `js/data.js` |
 | Photos | `assets/img/`: each needs `name.webp` (1000px wide) and `name-s.webp` (480px wide) |
 | Colours and fonts | top of `css/shop.css` |
 

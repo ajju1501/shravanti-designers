@@ -14,7 +14,21 @@ const TYPES = {
     { id: 'embroidery',name: ['Embroidered', 'ఎంబ్రాయిడరీ'],            img: 'bl-sequin',  note: ['Party look', 'పార్టీ లుక్'] },
     { id: 'sleeve',    name: ['High Neck & Puff', 'హై నెక్, పఫ్ స్లీవ్'], img: 'bl-puff',    note: ['New styles', 'కొత్త స్టైల్స్'] },
     { id: 'back',      name: ['Back Neck Designs', 'బ్యాక్ నెక్ డిజైన్లు'], img: 'bl-violet', note: ['Tie and cut work', 'డోరీ, కట్ వర్క్'] }
+  ],
+  dress: [
+    { id: 'halfsaree', name: ['Half Saree', 'లంగా ఓణీ'],               img: 'half-navy',  note: ['Langa voni', 'హాఫ్ శారీ'] },
+    { id: 'lehenga',   name: ['Lehenga', 'లెహంగా'],                    img: 'leh-orange', note: ['For weddings', 'పెళ్లిళ్లకు'] },
+    { id: 'kurta',     name: ['Kurta', 'కుర్తా'],                       img: 'kur-red',    note: ['For every day', 'రోజువారీకి'] },
+    { id: 'pajama',    name: ['Kurta Pajama Set', 'కుర్తా పైజామా సెట్'],  img: 'paj-navy',   note: ['Soft and easy', 'మెత్తగా, సౌకర్యంగా'] },
+    { id: 'anarkali',  name: ['Anarkali & Chudidar', 'అనార్కలి, చుడీదార్'], img: 'ana-blue', note: ['With dupatta', 'దుపట్టాతో'] }
   ]
+};
+
+/* The three shop sections: web address, letter used for product numbers, and names */
+const KINDS = {
+  saree:  { url: 'sarees',  code: 'S', one: 'Saree',  many: ['Sarees', 'చీరలు'],    ask: ['Which saree do you want?', 'ఏ చీర కావాలి?'],   all: ['See all sarees', 'అన్ని చీరలు చూడండి'],      types: ['All saree types', 'అన్ని చీర రకాలు'],    allOf: ['All sarees', 'అన్ని చీరలు'] },
+  blouse: { url: 'blouses', code: 'B', one: 'Blouse', many: ['Blouses', 'బ్లౌజులు'], ask: ['Which blouse do you want?', 'ఏ బ్లౌజ్ కావాలి?'], all: ['See all blouses', 'అన్ని బ్లౌజులు చూడండి'],  types: ['All blouse types', 'అన్ని బ్లౌజ్ రకాలు'], allOf: ['All blouses', 'అన్ని బ్లౌజులు'] },
+  dress:  { url: 'dresses', code: 'D', one: 'Dress',  many: ['Dresses', 'డ్రెస్సులు'], ask: ['Which dress do you want?', 'ఏ డ్రెస్ కావాలి?'],   all: ['See all dresses', 'అన్ని డ్రెస్సులు చూడండి'], types: ['All dress types', 'అన్ని డ్రెస్ రకాలు'],  allOf: ['All dresses', 'అన్ని డ్రెస్సులు'] }
 };
 
 const COLOURS = {
@@ -81,11 +95,35 @@ const SEED_PRODUCTS = (() => {
     ['B402','back','Peach Open Back Lace Blouse','పీచ్ ఓపెన్ బ్యాక్ లేస్ బ్లౌజ్',2300,0,3,'cream',['bl-drape'],'Net',0],
     ['B403','back','Violet Pot Neck Blouse','వయొలెట్ పాట్ నెక్ బ్లౌజ్',1550,0,8,'purple',['bl-violet'],'Silk',0]
   ];
+  const d = [
+    ['D101','halfsaree','Navy Pattu Langa with Red Voni','ఎరుపు ఓణీ నేవీ పట్టు లంగా',6800,7600,4,'blue',['half-navy'],'Silk blend',1],
+    ['D102','halfsaree','Black Print Langa with Red Voni','ఎరుపు ఓణీ నలుపు ప్రింట్ లంగా',3200,0,5,'black',['half-black'],'Cotton silk',0],
+    ['D103','halfsaree','Teal Langa with Purple Voni','ఊదా ఓణీ టీల్ లంగా',4900,0,3,'green',['half-teal'],'Soft silk',1],
+    ['D104','halfsaree','Maroon Checks Langa with Green Voni','ఆకుపచ్చ ఓణీ మెరూన్ గళ్ల లంగా',4400,0,6,'red',['half-maroon'],'Cotton silk',0],
+    ['D105','halfsaree','Pink Langa with Green Voni','ఆకుపచ్చ ఓణీ గులాబీ లంగా',3900,4500,4,'pink',['half-pink'],'Soft silk',0],
+    ['D201','lehenga','Orange Zari Work Lehenga','జరీ వర్క్ నారింజ లెహంగా',16500,0,2,'orange',['leh-orange'],'Raw silk',1],
+    ['D202','lehenga','Rose Sequin Lehenga','రోజ్ సీక్విన్ లెహంగా',14800,16500,3,'pink',['leh-rose'],'Net',0],
+    ['D203','lehenga','Pink Bridal Lehenga with Green Blouse','ఆకుపచ్చ బ్లౌజ్ గులాబీ పెళ్లి లెహంగా',21500,0,1,'pink',['leh-bridal'],'Net and silk',0],
+    ['D204','lehenga','Deep Red Flared Lehenga','ముదురు ఎరుపు ఘేరా లెహంగా',8900,0,4,'red',['leh-red'],'Georgette',0],
+    ['D205','lehenga','Maroon Velvet Bridal Lehenga','మెరూన్ వెల్వెట్ పెళ్లి లెహంగా',24500,0,2,'red',['leh-velvet','leh-velvet-2'],'Velvet',0],
+    ['D206','lehenga','Mustard Lehenga with Peach Dupatta','పీచ్ దుపట్టా ఆవపువ్వు రంగు లెహంగా',5600,6400,6,'yellow',['leh-mustard'],'Georgette',0],
+    ['D207','lehenga','Lavender Embroidered Lehenga','లావెండర్ ఎంబ్రాయిడరీ లెహంగా',9800,0,0,'purple',['leh-lavender'],'Net',0],
+    ['D301','kurta','Wine Thread Work Kurta','వైన్ థ్రెడ్ వర్క్ కుర్తా',1350,0,9,'purple',['kur-wine','kur-wine-2'],'Georgette',1],
+    ['D302','kurta','Red Kurta with Floral Dupatta','పూల దుపట్టా ఎరుపు కుర్తా',1599,1899,12,'red',['kur-red','kur-red-2'],'Silk cotton',0],
+    ['D303','kurta','Magenta Paisley Print Kurta','మామిడి పిందెల మెజెంటా కుర్తా',1150,0,8,'pink',['kur-paisley'],'Pure cotton',0],
+    ['D401','pajama','Navy Kalamkari Print Set','నేవీ కలంకారీ ప్రింట్ సెట్',1450,0,10,'blue',['paj-navy'],'Pure cotton',1],
+    ['D402','pajama','Ikat Print Kurta Pajama','ఇక్కత్ ప్రింట్ కుర్తా పైజామా',1650,1950,7,'multi',['paj-ikat','paj-ikat-2'],'Pure cotton',0],
+    ['D403','pajama','Maroon Border Print Set','మెరూన్ బోర్డర్ ప్రింట్ సెట్',1550,0,3,'red',['paj-maroon'],'Silk cotton',0],
+    ['D501','anarkali','Ivory Anarkali with Dupatta','దుపట్టాతో ఐవరీ అనార్కలి',4200,0,4,'cream',['ana-ivory','ana-ivory-2'],'Georgette',0],
+    ['D502','anarkali','Royal Blue Silk Chudidar','రాయల్ బ్లూ సిల్క్ చుడీదార్',2800,3200,6,'blue',['ana-blue'],'Soft silk',1],
+    ['D503','anarkali','Rani Pink Chudidar Set','రాణి పింక్ చుడీదార్ సెట్',2400,0,5,'pink',['ana-pink'],'Silk cotton',0],
+    ['D504','anarkali','Black and Gold Long Anarkali','నలుపు బంగారు లాంగ్ అనార్కలి',3600,0,3,'black',['ana-black'],'Silk blend',0]
+  ];
   const mk = kind => r => ({ id:r[0], kind, type:r[1], name:r[2], te:r[3], price:r[4], mrp:r[5], stock:r[6], colour:r[7], imgs:r[8], fabric:r[9], isNew:!!r[10], hidden:false });
-  return [...s.map(mk('saree')), ...b.map(mk('blouse'))];
+  return [...s.map(mk('saree')), ...b.map(mk('blouse')), ...d.map(mk('dress'))];
 })();
 
-const FABRIC_TE = { 'Pure silk':'ప్యూర్ సిల్క్','Silk blend':'సిల్క్ బ్లెండ్','Tissue silk':'టిష్యూ సిల్క్','Banarasi silk':'బనారసీ సిల్క్','Silk cotton':'సిల్క్ కాటన్','Cotton':'కాటన్','Soft silk':'సాఫ్ట్ సిల్క్','Pure cotton':'ప్యూర్ కాటన్','Cotton silk':'కాటన్ సిల్క్','Crepe':'క్రేప్','Chiffon':'షిఫాన్','Georgette':'జార్జెట్','Net and silk':'నెట్, సిల్క్','Raw silk':'రా సిల్క్','Silk':'సిల్క్','Net':'నెట్' };
+const FABRIC_TE = { 'Pure silk':'ప్యూర్ సిల్క్','Silk blend':'సిల్క్ బ్లెండ్','Tissue silk':'టిష్యూ సిల్క్','Banarasi silk':'బనారసీ సిల్క్','Silk cotton':'సిల్క్ కాటన్','Cotton':'కాటన్','Soft silk':'సాఫ్ట్ సిల్క్','Pure cotton':'ప్యూర్ కాటన్','Cotton silk':'కాటన్ సిల్క్','Crepe':'క్రేప్','Chiffon':'షిఫాన్','Georgette':'జార్జెట్','Net and silk':'నెట్, సిల్క్','Raw silk':'రా సిల్క్','Silk':'సిల్క్','Net':'నెట్','Velvet':'వెల్వెట్' };
 
 /* Sample reviews. Replace with real customer reviews before launch. */
 const SEED_REVIEWS = [
